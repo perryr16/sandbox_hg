@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Migrate Test Database",
+      "type": "shell",
+      "command": "DATABASE_URL='postgresql://postgres:postgres@localhost:5432/sandbox_test' npx prisma migrate deploy",
+      "problemMatcher": []
+    }
+  ]
+}

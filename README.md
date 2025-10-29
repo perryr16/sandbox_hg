@@ -1,6 +1,44 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
+Get app Running at localhost:3000
+```
+pnpm run dev
+```
+
+### Start a shell
+```
+pnpm run shell
+# import db
+const db = (await import('./prisma/shell.ts')).default
+```
+
+### DB migrations
+
+- Edit schema.primsa 
+``` 
+❯ pnpm exec primsa format
+❯ pnpm exec prisma migrate dev --name update-schema                    
+❯ pnpm exec prisma generate
+```
+
+### Run tests
+Open the Run and Debug Tab
+Click the green play button on Debug Jest Test (via dropdown)
+
+Or run in the CMD
+```
+pnpm run test
+```
+
+
+
+
+
+
+
+
+## Getting Started - Default
 
 First, run the development server:
 

@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Team {
+  id           Int         @id @default(autoincrement())
+  name         String      @unique
+  city         String 
+  mascot       String      @unique
+  img          String
+  conferenceId Int?
+  divisionId   Int?
+  apiId       String       @unique
+  abv          String      @unique
+  awayGames    Game[]      @relation("AwayTeam")
+  homeGames    Game[]      @relation("HomeTeam")
+  record       Record?
+  conference   Conference? @relation(fields: [conferenceId], references: [id])
+  division     Division?   @relation(fields: [divisionId], references: [id])
+  userTeams    UserTeam[]
+}
+
+model Record {
+  id       Int    @id @default(autoincrement())
+  teamId   Int    @unique
+  wins     Int
+  losses   Int
+  combined String
+  team     Team   @relation(fields: [teamId], references: [id])
+}
+
+model Conference {
+  id       Int        @id @default(autoincrement())
+  name     String     @unique
+  division Division[]
+  teams    Team[]
+}
+
+model Division {
+  id           Int        @id @default(autoincrement())
+  name         String     @unique
+  conferenceId Int
+  conference   Conference @relation(fields: [conferenceId], references: [id])
+  teams        Team[]
+}
+
+model UserTeam {
+  id     Int  @id @default(autoincrement())
+  teamId Int
+  team   Team @relation(fields: [teamId], references: [id])
+}
+
+model Game {
+  id          Int        @id @default(autoincrement())
+  week        Int
+  homeId      Int
+  awayId      Int
+  kickoff     DateTime
+  weather     String?
+  odds        String?
+  weekGamesId Int?
+  away        Team       @relation("AwayTeam", fields: [awayId], references: [id])
+  home        Team       @relation("HomeTeam", fields: [homeId], references: [id])
+  weekGames   WeekGames? @relation(fields: [weekGamesId], references: [id])
+}
+
+model WeekGames {
+  id    Int    @id @default(autoincrement())
+  week  Int
+  games Game[]
+}
