@@ -5,6 +5,8 @@ import { Button } from "../components/Button";
 import { Accordion } from "../components/Accordion";
 import { Header } from "../components/Header";
 import { WeekSelector } from "../components/WeekSelector";
+import { AskClaude } from "../components/AskClaude";
+import { ResponseSection } from "../components/ResponseSection";
 import ScienceIcon from '@mui/icons-material/Science';
 import SpaIcon from '@mui/icons-material/Spa';
 import BoltIcon from '@mui/icons-material/Bolt';
@@ -13,16 +15,29 @@ import { seedNFLTeams, seedNFLGames, seedNFLConferences, seedNFLDivisions, seedN
 
 export default function NFLPage() {
   const [response, setResponse] = useState<string | null>(null);
+  const [responseType, setResponseType] = useState<'data' | 'chat'>('data');
+  const [isClaudeThinking, setIsClaudeThinking] = useState<boolean>(false);
 
   const handleWeekSelect = async (week: number) => {
     const res = await getNFLGames(week);
     setResponse(res);
+    setResponseType('data');
+  };
+
+  const handleChatResponse = (response: string, type: 'chat') => {
+    setResponse(response);
+    setResponseType(type);
+  };
+
+  const handleLoadingChange = (isLoading: boolean) => {
+    setIsClaudeThinking(isLoading);
   };
 
   const seedTeams = async () => {
     if (window.confirm('Are you sure?')) {
       const res = await seedNFLTeams();
       setResponse(res);
+      setResponseType('data');
     }
   }
 
@@ -30,6 +45,7 @@ export default function NFLPage() {
     if (window.confirm('Are you sure?')) {
       const res = await seedNFLGames();
       setResponse(res);
+      setResponseType('data');
     }
   }
 
@@ -37,6 +53,7 @@ export default function NFLPage() {
     if (window.confirm('Are you sure?')) {
       const res = await seedNFLConferences();
       setResponse(res);
+      setResponseType('data');
     }
   }
 
@@ -44,6 +61,7 @@ export default function NFLPage() {
     if (window.confirm('Are you sure?')) {
       const res = await seedNFLDivisions();
       setResponse(res);
+      setResponseType('data');
     }
   }
 
@@ -51,12 +69,14 @@ export default function NFLPage() {
     if (window.confirm('Are you sure?')) {
       const res = await seedNFLRecords();
       setResponse(res);
+      setResponseType('data');
     }
   }
 
   const getStandings = async () => {
     const res = await getNFLStandings();
     setResponse(res);
+    setResponseType('data');
   }
 
   return <div>
@@ -87,18 +107,12 @@ export default function NFLPage() {
             </div>
           </Accordion>
 
-
           </div>
-          <div className="flex-1 border rounded p-4">
-            {Array.isArray(response) && typeof response[0] === 'string' ? (
-              <pre className="whitespace-pre-wrap font-mono text-sm text-gray-300">
-                {response.join('\n')}
-              </pre>
-            ) : (
-              <pre className="whitespace-pre-wrap font-mono text-sm text-gray-300">
-                {JSON.stringify(response, null, 2)}
-              </pre>
-            )}
+
+          <div className="flex-1 flex flex-col gap-4">
+            <AskClaude onResponse={handleChatResponse} onLoadingChange={handleLoadingChange} />
+
+            <ResponseSection response={response} responseType={responseType} isLoading={isClaudeThinking} />
           </div>
         </div>
       </div>

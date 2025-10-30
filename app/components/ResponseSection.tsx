@@ -1,0 +1,61 @@
+'use client';
+import * as motion from "motion/react-client";
+
+interface ResponseSectionProps {
+  response: string | null;
+  responseType: 'data' | 'chat';
+  isLoading?: boolean;
+}
+
+export function ResponseSection({ response, responseType, isLoading = false }: ResponseSectionProps) {
+  // Only show loading animation if loading AND no response yet
+  const showLoadingAnimation = isLoading && !response;
+
+  return (
+    <motion.div
+      className="flex-1 border rounded p-4 relative overflow-hidden"
+      animate={{
+        backgroundColor: showLoadingAnimation ? ['#1f2937', '#000000', '#1f2937'] : '#1f2937',
+      }}
+      transition={{
+        duration: 1.5,
+        repeat: showLoadingAnimation ? Infinity : 0,
+        ease: "easeInOut"
+      }}
+    >
+      {showLoadingAnimation && (
+        <div className="absolute inset-0 flex items-center">
+          <motion.img
+            src="/claude-man.png"
+            alt="Claude walking"
+            className="h-[70%] object-contain"
+            animate={{
+              x: ['-300px', 'calc(100vw + 300px)'],
+            }}
+            transition={{
+              duration: 4,
+              repeat: Infinity,
+              ease: "linear"
+            }}
+          />
+        </div>
+      )}
+
+      {responseType === 'chat' ? (
+        <div className="whitespace-pre-wrap text-gray-300 leading-relaxed">
+          {showLoadingAnimation ? '' : response}
+        </div>
+      ) : (
+        Array.isArray(response) && typeof response[0] === 'string' ? (
+          <pre className="whitespace-pre-wrap font-mono text-sm text-gray-300">
+            {response.join('\n')}
+          </pre>
+        ) : (
+          <pre className="whitespace-pre-wrap font-mono text-sm text-gray-300">
+            {JSON.stringify(response, null, 2)}
+          </pre>
+        )
+      )}
+    </motion.div>
+  );
+}
