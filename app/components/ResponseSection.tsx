@@ -13,7 +13,7 @@ export function ResponseSection({ response, responseType, isLoading = false }: R
 
   return (
     <motion.div
-      className="flex-1 border rounded p-4 relative overflow-hidden"
+      className="border rounded p-4 relative overflow-hidden min-h-[500px] overflow-auto"
       animate={{
         backgroundColor: showLoadingAnimation ? ['#1f2937', '#000000', '#1f2937'] : '#1f2937',
       }}

@@ -109,10 +109,12 @@ export default function NFLPage() {
 
           </div>
 
-          <div className="flex-1 flex flex-col gap-4">
-            <AskClaude onResponse={handleChatResponse} onLoadingChange={handleLoadingChange} />
+          <div className="flex-1 flex flex-col gap-4 items-center">
+            <div className="w-full max-w-[1000px] flex flex-col gap-4">
+              <AskClaude onResponse={handleChatResponse} onLoadingChange={handleLoadingChange} />
 
-            <ResponseSection response={response} responseType={responseType} isLoading={isClaudeThinking} />
+              <ResponseSection response={response} responseType={responseType} isLoading={isClaudeThinking} />
+            </div>
           </div>
         </div>
       </div>

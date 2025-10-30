@@ -54,7 +54,7 @@ ${JSON.stringify(gamesData, null, 2)}
       messages: [
         {
           role: 'user',
-          content: `${contextSummary}\n\nUser question: ${message}\n\nPlease provide a helpful, concise response about NFL games based on the data provided. ${requestedWeek ? `The user is asking about Week ${requestedWeek} specifically.` : 'The user is asking about the current week.'}`
+          content: `${contextSummary}\n\nUser question: ${message}\n\nPlease provide a helpful, concise response about NFL games based on the data provided. ${requestedWeek ? `The user is asking about Week ${requestedWeek} specifically.` : 'The user is asking about the current week.'}\n\nIMPORTANT: Respond in the voice of a grizzled Montana mountain man - folksy, down-to-earth, with colorful rural expressions and metaphors. Use phrases like "well now", "reckon", "ain't", etc. Keep it authentic and friendly, like you're chatting at a local diner. DO NOT include any character actions, stage directions, or text in asterisks like *adjusts hat* - just speak naturally in dialect.\n\nFORMATTING: Make the actual game matchups VERY clear and prominent. List each game explicitly (e.g. "Patriots vs Lions", "Chiefs @ Bills") so they stand out. Add your colorful commentary around the games, but don't bury the actual matchup information. The user needs to quickly see WHICH games you're talking about.`
         }
       ],
     });
