@@ -1,8 +1,10 @@
 // import { seedRecords } from '../app/api/nfl/route'
-import { seedTeams, seedRecord } from '../app/services/nfl/teams/seed' 
+import { seedTeams, seedRecord, seedRecords } from '../app/services/nfl/teams/seed'
+import { seedGames } from '@/app/services/nfl/games/seed' 
 import { PrismaClient, Team } from '@prisma/client'
 import { TeamWithRelations } from '@/app/types'
 import { debug } from 'console'
+import { record } from '@/prisma/shell'
 
 console.log('Using DB:', process.env.DATABASE_URL)
 const prisma = new PrismaClient()
@@ -13,7 +15,7 @@ afterAll(async () => {
 
 test.skip('fetch remote nfl team api response', async () => {
   const response = await seedTeams()
-  const teams: TeamWithRelations[] = await prisma.team.findMany({
+  const teams: TeamWithRelations<{conference: true; division: true }>[] = await prisma.team.findMany({
     include: {
       conference: true,
       division: true
@@ -35,9 +37,16 @@ test.skip('fetch remote nfl team api response', async () => {
   expect(lions!.division).toEqual(divs.find((d) => d.name === 'NFCN'))
 })
 
-test('fetch and update nfl records', async () => {
-  const pats: Team = await prisma.team.findUnique({ where: { abv: 'NE' }})
-  const response = await seedRecord(pats.apiId)
-  console.log('RESPONSE:', response)
-  debugger
+test.skip('fetch and update nfl records', async () => {
+  let records = await prisma.record.findMany()
+  expect(records.length).toBeGreaterThan(0)
+  await seedRecords()
+  records = await prisma.record.findMany()
+  expect(records.length).toEqual(32)
+}, 20000)
+
+test('fetch nfl schedule', async () => {
+  await seedGames()
+  const games = await prisma.game.findMany()
+  expect(games.length).toEqual(272)
 })

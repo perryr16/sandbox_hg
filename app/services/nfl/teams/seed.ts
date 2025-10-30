@@ -50,11 +50,28 @@ export const seedTeams = async () => {
 }
 
 export const seedRecord = async (teamApiId: string) => {
+  const team = await prisma.team.findUnique({ where: { apiId: teamApiId } })
+  if (!team) return
+
   const response = await getTeamRecordFromAPI(teamApiId)
-  return response
+  const overall = response.items.find((item: any) => item.name === 'overall')
+  const combined = overall.summary
+  const [wins, losses] = combined.split('-').map((s: string) => parseInt(s))
+  const pct = parseFloat((parseInt(wins) / (parseInt(wins) + parseInt(losses))).toFixed(3))
+  const data = {combined, wins, losses, pct}
+  
+  const record = await prisma.record.upsert({
+    where: { teamId: team.id },
+    create: {teamId: team.id, ...data},
+    update: data,
+  })
 
 }
 
 export const seedRecords = async () => {
+  const teamApiIds = await prisma.team.findMany({ select: { apiId: true } })
+  for (const { apiId } of teamApiIds) {
+    await seedRecord(apiId)
+  }
 
 }

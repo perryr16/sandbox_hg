@@ -1,17 +1,37 @@
 import { NextResponse } from "next/server"
 import { PrismaClient } from '@prisma/client'
-import { getTeamsFromAPI, getGamesFromAPI, getStandingsFromAPI, getTeamRecordFromAPI } from '@/app/services/nfl/teams/api'
+import { getTeamsFromAPI, getGamesFromAPI } from '@/app/services/nfl/teams/api'
 import { seedTeams } from '@/app/services/nfl/teams/seed'
+import { getGamesForCurrentWeek } from '@/app/services/nfl/games/api'
+import { getStandingsFromDB } from '@/app/services/nfl/standings/api'
+import { getCurrentNFLWeek } from '@/app/services/nfl/weekUtils'
 
 const prisma = new PrismaClient()
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const type = searchParams.get("type")
+  const week = searchParams.get("week")
+
   const reqMap: Record<string, () => Promise<any>> = {
     "teams": getTeamsFromAPI,
-    "standings": getStandingsFromAPI,
-    "games": getGamesFromAPI,
+    "standings": getStandingsFromDB,
+    "games": () => getGamesForCurrentWeek(week ? parseInt(week) : undefined),
+    "current-week": async () => {
+      const currentWeek = getCurrentNFLWeek();
+
+      // Check if we should auto-advance to next week
+      const now = new Date();
+      const currentWeekGames = await prisma.game.findMany({
+        where: { week: currentWeek },
+        select: { kickoff: true },
+      });
+
+      const allGamesPlayed = currentWeekGames.length > 0 && currentWeekGames.every(g => g.kickoff < now);
+      const displayWeek = allGamesPlayed ? Math.min(currentWeek + 1, 18) : currentWeek;
+
+      return { week: displayWeek };
+    },
   }
   const fn = type ? reqMap[type] : undefined;
   if (!fn) {
@@ -24,9 +44,19 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const { searchParams } = new URL(req.url)
   const type = searchParams.get("type")
+
+  const { seedGames } = await import('@/app/services/nfl/games/seed')
+  const { seedConferences } = await import('@/app/services/nfl/conferences/seed')
+  const { seedDivisions } = await import('@/app/services/nfl/divisions/seed')
+  const { seedRecords } = await import('@/app/services/nfl/teams/seed')
+
   const reqMap: Record<string, () => Promise<any>> = {
     "test-create": testCreateTeam,
-    "teams": seedTeams
+    "teams": seedTeams,
+    "games": seedGames,
+    "conferences": seedConferences,
+    "divisions": seedDivisions,
+    "records": seedRecords,
   }
   const fn = type ? reqMap[type] : undefined;
   if (!fn) {

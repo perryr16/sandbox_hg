@@ -18,9 +18,18 @@ export const getStandingsFromAPI = async () => {
   }).then(r => r.json())
 }
 
-export const getTeamRecordFromAPI = async (teamApiId: string) => {
-  return fetch(`https://nfl-api-data.p.rapidapi.com/nfl-team-record?id=${teamApiId}&year=2025`, {
-  // return fetch(`https://nfl-api-data.p.rapidapi.com/nfl-team-record?id=${teamApiId}&year=2023`, {
+export const getTeamRecordFromAPI = async (teamApiId: string, year='2025') => {
+  return fetch(`https://nfl-api-data.p.rapidapi.com/nfl-team-record?id=${teamApiId}&year=${year}`, {
+    "method": "GET",
+    "headers": {
+      "x-rapidapi-host": "nfl-api-data.p.rapidapi.com",
+      "x-rapidapi-key": process.env.RAPID_KEY!,
+    }
+  }).then(r => r.json())
+}
+
+export const getGamesByTeam = async (teamApiId: string) => {
+  return fetch(`https://nfl-api-data.p.rapidapi.com/nfl-team-schedule?id=${teamApiId}`, {
     "method": "GET",
     "headers": {
       "x-rapidapi-host": "nfl-api-data.p.rapidapi.com",

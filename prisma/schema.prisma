@@ -10,12 +10,12 @@ datasource db {
 model Team {
   id           Int         @id @default(autoincrement())
   name         String      @unique
-  city         String 
+  city         String
   mascot       String      @unique
   img          String
   conferenceId Int?
   divisionId   Int?
-  apiId       String       @unique
+  apiId        String      @unique
   abv          String      @unique
   awayGames    Game[]      @relation("AwayTeam")
   homeGames    Game[]      @relation("HomeTeam")
@@ -30,6 +30,7 @@ model Record {
   teamId   Int    @unique
   wins     Int
   losses   Int
+  pct      Float
   combined String
   team     Team   @relation(fields: [teamId], references: [id])
 }
@@ -56,21 +57,16 @@ model UserTeam {
 }
 
 model Game {
-  id          Int        @id @default(autoincrement())
-  week        Int
-  homeId      Int
-  awayId      Int
-  kickoff     DateTime
-  weather     String?
-  odds        String?
-  weekGamesId Int?
-  away        Team       @relation("AwayTeam", fields: [awayId], references: [id])
-  home        Team       @relation("HomeTeam", fields: [homeId], references: [id])
-  weekGames   WeekGames? @relation(fields: [weekGamesId], references: [id])
-}
+  id      Int      @id @default(autoincrement())
+  week    Int
+  homeId  Int
+  awayId  Int
+  abv     String
+  kickoff DateTime
+  weather String?
+  odds    String?
+  away    Team     @relation("AwayTeam", fields: [awayId], references: [id])
+  home    Team     @relation("HomeTeam", fields: [homeId], references: [id])
 
-model WeekGames {
-  id    Int    @id @default(autoincrement())
-  week  Int
-  games Game[]
+  @@unique([week, homeId, awayId])
 }
