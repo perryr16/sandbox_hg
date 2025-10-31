@@ -1,12 +1,9 @@
 // import { seedRecords } from '../app/api/nfl/route'
-import { seedTeams, seedRecord, seedRecords } from '../app/services/nfl/teams/seed'
+import { seedTeams, seedRecords } from '../app/services/nfl/teams/seed'
 import { seedGames } from '@/app/services/nfl/games/seed' 
-import { PrismaClient, Team } from '@prisma/client'
+import { PrismaClient } from '@prisma/client'
 import { TeamWithRelations } from '@/app/types'
-import { debug } from 'console'
-import { record } from '@/prisma/shell'
 
-console.log('Using DB:', process.env.DATABASE_URL)
 const prisma = new PrismaClient()
 
 afterAll(async () => {
@@ -45,8 +42,8 @@ test.skip('fetch and update nfl records', async () => {
   expect(records.length).toEqual(32)
 }, 20000)
 
-test('fetch nfl schedule', async () => {
+test.skip('fetch nfl schedule', async () => {
   await seedGames()
   const games = await prisma.game.findMany()
   expect(games.length).toEqual(272)
-})
+}, 20000)

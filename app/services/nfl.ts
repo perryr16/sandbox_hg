@@ -1,3 +1,4 @@
+
 export async function seedNFLTeams() {
   const res = await fetch("/api/nfl?type=teams", {
     method: "POST"
@@ -8,6 +9,11 @@ export async function seedNFLTeams() {
 export async function getNFLGames(week?: number) {
   const url = week ? `/api/nfl?type=games&week=${week}` : "/api/nfl?type=games"
   const res = await fetch(url)
+  return res.json()
+}
+
+export async function getTeamGames(teamId: number) {
+  const res = await fetch(`/api/nfl?type=team-games&teamId=${teamId}`)
   return res.json()
 }
 

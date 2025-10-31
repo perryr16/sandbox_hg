@@ -11,6 +11,10 @@ export function ResponseSection({ response, responseType, isLoading = false }: R
   // Only show loading animation if loading AND no response yet
   const showLoadingAnimation = isLoading && !response;
 
+  // Use different image based on response type
+  const loadingImage = responseType === 'chat' ? '/claude-man.png' : '/robot-rosey.png';
+  const loadingAlt = responseType === 'chat' ? 'Claude walking' : 'Robot Rosey walking';
+
   return (
     <motion.div
       className="border rounded p-4 relative overflow-hidden min-h-[500px] overflow-auto"
@@ -26,8 +30,8 @@ export function ResponseSection({ response, responseType, isLoading = false }: R
       {showLoadingAnimation && (
         <div className="absolute inset-0 flex items-center">
           <motion.img
-            src="/claude-man.png"
-            alt="Claude walking"
+            src={loadingImage}
+            alt={loadingAlt}
             className="h-[70%] object-contain"
             animate={{
               x: ['-300px', 'calc(100vw + 300px)'],

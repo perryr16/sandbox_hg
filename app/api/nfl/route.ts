@@ -5,6 +5,9 @@ import { seedTeams } from '@/app/services/nfl/teams/seed'
 import { getGamesForCurrentWeek } from '@/app/services/nfl/games/api'
 import { getStandingsFromDB } from '@/app/services/nfl/standings/api'
 import { getCurrentNFLWeek } from '@/app/services/nfl/weekUtils'
+import { fetchTeamsFromDB } from "@/app/services/nfl/teams/api"
+import { fetchTeamGamesFromDB } from "@/app/services/nfl/teams/api"
+
 
 const prisma = new PrismaClient()
 
@@ -12,9 +15,11 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const type = searchParams.get("type")
   const week = searchParams.get("week")
+  const teamId = searchParams.get("teamId")
 
   const reqMap: Record<string, () => Promise<any>> = {
-    "teams": getTeamsFromAPI,
+    "teams": fetchTeamsFromDB,
+    "team-games": () => fetchTeamGamesFromDB(teamId),
     "standings": getStandingsFromDB,
     "games": () => getGamesForCurrentWeek(week ? parseInt(week) : undefined),
     "current-week": async () => {
